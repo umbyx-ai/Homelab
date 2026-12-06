@@ -17,6 +17,13 @@
         description: "Ad-Blocker & Local DNS"
         container: pihole
 
+- Cloud:
+    - Nextcloud:
+        icon: nextcloud.png
+        href: http://nextcloud.umbyx
+        description: "Personal Cloud Storage"
+        container: nextcloud
+
 - Monitoring:
      - Uptime Kuma:
         icon: uptime-kuma.png

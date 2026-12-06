@@ -16,6 +16,9 @@ layout:
   Network & Security:
     style: row
     columns: 1
+  Cloud:
+    style: row
+    columns: 1
   Monitoring:
     style: row
     columns: 2
