@@ -1,0 +1,69 @@
+# Nextcloud: nube personal de archivos.
+# - Programa, base de datos y caché: en la microSD (./data), como el resto del homelab.
+# - Archivos de los usuarios: en el SSD (/mnt/ssd/nextcloud).
+# Se entra por http://nextcloud.umbyx (Pi-hole + NPM -> 192.168.0.10:8088) a través de Tailscale.
+# No se abre ningún puerto en el router.
+services:
+  db:
+    image: mariadb:11.4.14
+    container_name: nextcloud-db
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./data/db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:8.12.1-alpine
+    container_name: nextcloud-redis
+    restart: always
+
+  app:
+    image: nextcloud:35.0.3-apache
+    container_name: nextcloud
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "8088:80"
+    environment: &nextcloud-env
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: redis
+      PHP_MEMORY_LIMIT: 1G
+      PHP_UPLOAD_LIMIT: 10G
+      TRUSTED_PROXIES: 127.0.0.1 172.16.0.0/12
+      OVERWRITEHOST: ${OVERWRITEHOST:-}
+      OVERWRITEPROTOCOL: ${OVERWRITEPROTOCOL:-}
+      OVERWRITECLIURL: ${OVERWRITECLIURL:-}
+    volumes: &nextcloud-volumes
+      - /etc/localtime:/etc/localtime:ro
+      - ./data/html:/var/www/html
+      - /mnt/ssd/nextcloud:/var/www/html/data
+
+  cron:
+    image: nextcloud:35.0.3-apache
+    container_name: nextcloud-cron
+    restart: always
+    entrypoint: /cron.sh
+    depends_on:
+      - app
+    environment: *nextcloud-env
+    volumes: *nextcloud-volumes

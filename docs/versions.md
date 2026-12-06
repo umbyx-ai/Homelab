@@ -14,6 +14,9 @@ la misma versión, y las actualizaciones se hacen a mano cuando se decide.
 | node-exporter | `prom/node-exporter:v1.12.1` | 2026-11-09 |
 | grafana | `grafana/grafana:13.3.0` | 2026-11-09 |
 | minecraft | `itzg/minecraft-server:2026.11.0-java25`, juego `26.2` | 2026-11-09 |
+| nextcloud | `nextcloud:35.0.3-apache` | 2026-12-06 |
+| nextcloud-db | `mariadb:11.4.14` (LTS) | 2026-12-06 |
+| nextcloud-redis | `redis:8.12.1-alpine` | 2026-12-06 |
 
 ## Notas
 
@@ -25,6 +28,12 @@ la misma versión, y las actualizaciones se hacen a mano cuando se decide.
 - **Minecraft**: `VERSION` fija la versión del juego. Con `LATEST`, cualquier reinicio
   podría actualizar el servidor y dejar incompatibles los mods de Fabric. Subir
   `VERSION` solo cuando todos los mods tengan versión para la nueva.
+
+- **Nextcloud**: se actualiza de una versión mayor en una (35 → 36 → 37), nunca
+  saltando. Al arrancar la imagen nueva, el propio contenedor migra la base de datos.
+  `nextcloud` y `nextcloud-cron` tienen que llevar siempre la misma etiqueta.
+- **MariaDB de Nextcloud**: `MARIADB_AUTO_UPGRADE=1` actualiza las tablas de sistema
+  al cambiar de versión. Quedarse en una LTS (11.4) salvo que Nextcloud pida otra.
 
 ## Cómo actualizar un servicio
 

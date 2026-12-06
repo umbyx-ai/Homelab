@@ -10,6 +10,8 @@ A complete, production-grade 24/7 homelab setup running on **Raspberry Pi OS Lit
 - **Boot & OS Storage:** High-Performance MicroSD Card (Raspberry Pi OS Lite 64-bit)
 - **Power Supply:** Official Raspberry Pi 27W USB-PD (5.1V / 5.0A)
 - **Cooling:** Official Raspberry Pi Active Cooler
+- **Cloud Storage:** 256 GB Toshiba BG3 NVMe SSD in an ASUS TUF Gaming A1 USB enclosure, mounted at `/mnt/ssd` (Nextcloud files)
+- **Backup Storage:** 1 TB WD 2.5" HDD (WD Easystore, USB 3.0), mounted at `/mnt/hdd` (restic repository)
 
 ---
 
@@ -59,6 +61,7 @@ All services are organized in an isolated, modular layout under `~/homelab/`:
 ├── uptime-kuma/        # Uptime Monitor & Discord Webhook
 ├── monitoring/         # Prometheus, Node-Exporter & Grafana
 ├── minecraft/          # Java Fabric Server
+├── nextcloud/          # Personal cloud (files live on the SSD)
 └── homepage/           # Dashboard Start Page
 ```
 
@@ -154,6 +157,20 @@ All services are organized in an isolated, modular layout under `~/homelab/`:
      HOMEPAGE_ALLOWED_HOSTS: home.lab.internal,192.168.1.50:3005
      ```
   2. **Docker Socket Permissions:** Displayed red `EACCES /var/run/docker.sock` errors because `PGID` was set to 1000 instead of the host's actual `docker` group ID. Resolved by matching `PGID` to the host Docker GID (`getent group docker | cut -d: -f3`).
+
+---
+
+### 8. Nextcloud
+- **Use / Purpose:** Self-hosted personal cloud for school work, documents and activities, synced between the Windows laptop, the Omarchy desktop and the phone.
+- **How It Works:** `nextcloud:35.0.3-apache` with MariaDB 11.4 (LTS) and Redis for caching and file locking; a separate `nextcloud-cron` container runs background jobs every 5 minutes. The app, its database and its config live on the microSD in `nextcloud/data/`, while user files live on the SSD at `/mnt/ssd/nextcloud`.
+- **For What:** Start an exercise at school, keep working on it at home: the desktop clients keep a local `Nextcloud` folder in sync, so files open in any local app (VS Code, LibreOffice...), also offline.
+- **Access:** `http://nextcloud.umbyx` over Tailscale only (Pi-hole local DNS record + NPM proxy host to `192.168.0.10:8088`; no router port forwarding). Traffic is already encrypted by Tailscale (WireGuard); Tailscale HTTPS certificates were deliberately not enabled.
+- **Port:** `8088`.
+- **Safety Nets:**
+  - Both USB disks are mounted with `nofail` and their empty mountpoints are made immutable (`chattr +i`), so nothing can ever write to the microSD when a disk is missing.
+  - A `docker.service` drop-in orders Docker after `mnt-ssd.mount` and `mnt-hdd.mount`.
+  - A udev rule keeps both USB enclosures out of USB autosuspend.
+- **Backups:** Included in the daily restic backup to the HDD (maintenance mode + `mariadb-dump`), see `backups/README.md`.
 
 ---
 

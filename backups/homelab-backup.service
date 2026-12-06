@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup del homelab y de Nextcloud con restic
+Wants=network-online.target
+After=network-online.target docker.service mnt-hdd.mount mnt-ssd.mount
+RequiresMountsFor=/mnt/hdd /mnt/ssd
+
+[Service]
+Type=oneshot
+ExecStart=/home/umbyx/homelab/backups/backup.sh
+Nice=10
+IOSchedulingClass=idle
