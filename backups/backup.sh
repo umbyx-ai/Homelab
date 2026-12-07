@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Backup diario de ~/homelab y de los archivos de Nextcloud con restic.
+# Backup semanal de ~/homelab y de los archivos de Nextcloud con restic.
 # Uso: sudo backups/backup.sh   (lee la configuración de backups/backup.env)
-# Lo lanza cada noche el timer homelab-backup.timer (ver backups/README.md).
+# Lo lanza cada domingo a las 04:00 el timer homelab-backup.timer (ver backups/README.md).
 set -euo pipefail
 umask 077
 
@@ -59,8 +59,8 @@ restic backup "$HOMELAB" "$NEXTCLOUD_FILES" \
 resume
 trap - EXIT
 
-log "Aplicando retención: 7 diarias, 8 semanales, 12 mensuales"
-restic forget --tag homelab --keep-daily 7 --keep-weekly 8 --keep-monthly 12 --prune
+log "Aplicando retención: 8 semanales, 12 mensuales"
+restic forget --tag homelab --keep-weekly 8 --keep-monthly 12 --prune
 
 log "Verificando el repositorio (5% de los datos)"
 restic check --read-data-subset 5%

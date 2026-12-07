@@ -1,6 +1,6 @@
 # Backups
 
-Copias **diarias** de `~/homelab` y de los archivos de Nextcloud con
+Copias **semanales** de `~/homelab` y de los archivos de Nextcloud con
 [restic](https://restic.net): cifradas, deduplicadas (cada copia solo guarda lo
 que ha cambiado) y con retención automática. El repositorio está en el HDD de
 1 TB (`/mnt/hdd/restic`).
@@ -32,7 +32,7 @@ Si el HDD o el SSD no están montados, el script no hace nada y termina con erro
 
 ## Cuándo
 
-El timer `homelab-backup.timer` lanza `backup.sh` cada día a las **04:00** (con
+El timer `homelab-backup.timer` lanza `backup.sh` cada **domingo a las 04:00** (con
 hasta 10 minutos de margen aleatorio). Si la Pi estaba apagada, la copia se hace
 al encenderla.
 
@@ -44,7 +44,7 @@ sudo systemctl start homelab-backup.service       # lanzar una copia ahora
 
 ## Retención
 
-Se guardan las últimas **7 copias diarias**, **8 semanales** y **12 mensuales**.
+Se guardan las últimas **8 copias semanales** (2 meses) y **12 mensuales** (1 año).
 Después de cada copia se verifica el 5 % de los datos del repositorio al azar.
 
 ## Configuración

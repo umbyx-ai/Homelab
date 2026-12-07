@@ -170,7 +170,7 @@ All services are organized in an isolated, modular layout under `~/homelab/`:
   - Both USB disks are mounted with `nofail` and their empty mountpoints are made immutable (`chattr +i`), so nothing can ever write to the microSD when a disk is missing.
   - A `docker.service` drop-in orders Docker after `mnt-ssd.mount` and `mnt-hdd.mount`.
   - A udev rule keeps both USB enclosures out of USB autosuspend.
-- **Backups:** Included in the daily restic backup to the HDD (maintenance mode + `mariadb-dump`), see `backups/README.md`.
+- **Backups:** Included in the weekly restic backup to the HDD (maintenance mode + `mariadb-dump`), see `backups/README.md`.
 
 ---
 
